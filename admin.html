@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenox - Admin Panel</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; display: flex; justify-content: center; min-height: 100vh; padding: 16px; }
+        .app-container { width: 100%; max-width: 450px; background-color: #1e293b; border-radius: 20px; padding: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 16px; align-self: flex-start; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+        .logo { font-size: 20px; font-weight: 800; color: #c084fc; letter-spacing: 0.5px; }
+        .badge-admin { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600; background-color: rgba(168, 85, 247, 0.2); color: #c084fc; }
+        .card { background-color: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
+        .card h3 { font-size: 16px; margin-bottom: 12px; color: #f1f5f9; }
+        .tabs { display: flex; gap: 6px; }
+        .tab-btn { flex: 1; padding: 9px 6px; border: 1px solid #334155; background-color: #1e293b; color: #94a3b8; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .tab-btn.active { background-color: #a855f7; color: #fff; border-color: #a855f7; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 5px; }
+        .input-group input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background-color: #1e293b; color: #fff; font-size: 14px; }
+        .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 6px; }
+        .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; margin-top: 0; }
+        .btn-primary { background-color: #38bdf8; color: #0f172a; }
+        .btn-success { background-color: #22c55e; color: #fff; }
+        .btn-warning { background-color: #f59e0b; color: #0f172a; }
+        .btn-danger { background-color: #ef4444; color: #fff; }
+        .btn-purple { background-color: #a855f7; color: #fff; }
+        .stats-row { display: flex; justify-content: space-between; gap: 10px; }
+        .stat-item { flex: 1; background-color: #1e293b; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
+        .stat-item span { display: block; font-size: 12px; color: #94a3b8; }
+        .stat-item strong { font-size: 16px; color: #38bdf8; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #cbd5e1; }
+        .logout-link { color: #f87171; background: none; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .admin-list-item { background-color: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+        .admin-list-item p { margin-bottom: 4px; color: #cbd5e1; }
+        .admin-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+        .msg { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; }
+        .msg-err { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+        .msg-ok { background-color: rgba(34, 197, 94, 0.15); color: #86efac; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo">ZENOX ADMIN</div>
+        <div class="badge-admin">কন্ট্রোল প্যানেল</div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="adminLoginBox" class="card">
+        <h3>অ্যাডমিন লগইন</h3>
+        <div class="input-group">
+            <label>পাসওয়ার্ড</label>
+            <input type="password" id="adminPassInput" placeholder="ডিফল্ট পাসওয়ার্ড: admin123">
+        </div>
+        <button class="btn btn-purple" onclick="loginAdmin()">প্রবেশ করুন</button>
+        <div id="loginMsg" class="msg msg-err hidden"></div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="top-bar">
+            <span>সিস্টেম নিয়ন্ত্রণ</span>
+            <button class="logout-link" onclick="logoutAdmin()">লগআউট</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-item"><span>মোট ইউজার</span><strong id="adminTotalUsers">0</strong></div>
+            <div class="stat-item"><span>অ্যাক্টিভ আইডি</span><strong id="adminActiveUsers" style="color: #4ade80;">0</strong></div>
+            <div class="stat-item"><span>পেন্ডিং</span><strong id="adminPendingCount" style="color: #fbbf24;">0</strong></div>
+        </div>
+
+        <div class="tabs">
+            <button id="admTabAct" class="tab-btn active" onclick="switchAdminTab('act')">অ্যাক্টিভেশন</button>
+            <button id="admTabWit" class="tab-btn" onclick="switchAdminTab('wit')">উইথড্র</button>
+            <button id="admTabUsr" class="tab-btn" onclick="switchAdminTab('usr')">ইউজার</button>
+            <button id="admTabSet" class="tab-btn" onclick="switchAdminTab('set')">সেটিংস</button>
+        </div>
+
+        <!-- Activation Requests -->
+        <div id="adminActTab" class="card">
+            <h3>আইডি অ্যাক্টিভেশন রিকোয়েস্ট</h3>
+            <div id="adminActList"></div>
+        </div>
+
+        <!-- Withdraw Requests -->
+        <div id="adminWitTab" class="card hidden">
+            <h3>উইথড্র রিকোয়েস্ট</h3>
+            <div id="adminWitList"></div>
+        </div>
+
+        <!-- Users Management -->
+        <div id="adminUsrTab" class="card hidden">
+            <h3>সব ইউজার</h3>
+            <div id="adminUserList"></div>
+        </div>
+
+        <!-- System Settings -->
+        <div id="adminSetTab" class="card hidden">
+            <h3>সিস্টেম সেটিংস</h3>
+            <div class="input-group">
+                <label>পেমেন্ট নম্বর (bKash/Nagad)</label>
+                <input type="text" id="setPayNum">
+            </div>
+            <div class="input-group">
+                <label>রেজিস্ট্রেশন বোনাস (৳)</label>
+                <input type="number" id="setRegBonus">
+            </div>
+            <div class="input-group">
+                <label>আইডি অ্যাক্টিভেশন ফি (৳)</label>
+                <input type="number" id="setActFee">
+            </div>
+            <div class="input-group">
+                <label>প্রতি অ্যাড আয় (৳)</label>
+                <input type="number" id="setAdReward">
+            </div>
+            <div class="input-group">
+                <label>প্রতি রেফার বোনাস (৳)</label>
+                <input type="number" id="setRefBonus">
+            </div>
+            <div class="input-group">
+                <label>অ্যাডমিন পাসওয়ার্ড</label>
+                <input type="text" id="setAdminPass">
+            </div>
+            <button class="btn btn-success" onclick="saveSystemSettings()">সেটিংস সংরক্ষণ করুন</button>
+            <div id="settingsMsg" class="msg msg-ok hidden">সেটিংস সংরক্ষিত হয়েছে!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getSettings() {
+        const defaults = {
+            paymentNumber: "01811228318",
+            registrationBonus: 500,
+            activationFee: 525,
+            referralBonus: 25,
+            adReward: 25,
+            maxDailyAds: 10,
+            adDuration: 30,
+            adminPass: "admin123"
+        };
+        return JSON.parse(localStorage.getItem("zenox_settings")) || defaults;
+    }
+
+    function saveSettings(s) { localStorage.setItem("zenox_settings", JSON.stringify(s)); }
+    function getUsers() { return JSON.parse(localStorage.getItem("zenox_users") || "{}"); }
+    function saveUsers(u) { localStorage.setItem("zenox_users", JSON.stringify(u)); }
+    function getWithdraws() { return JSON.parse(localStorage.getItem("zenox_withdraws") || "[]"); }
+    function saveWithdraws(w) { localStorage.setItem("zenox_withdraws", JSON.stringify(w)); }
+
+    function loginAdmin() {
+        const pass = document.getElementById("adminPassInput").value;
+        const settings = getSettings();
+        const msg = document.getElementById("loginMsg");
+
+        if (pass !== settings.adminPass) {
+            msg.innerText = "ভুল অ্যাডমিন পাসওয়ার্ড!";
+            msg.classList.remove("hidden");
+            return;
+        }
+
+        msg.classList.add("hidden");
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        refreshAdminPanel();
+    }
+
+    function logoutAdmin() {
+        document.getElementById("adminDashboard").classList.add("hidden");
+        document.getElementById("adminLoginBox").classList.remove("hidden");
+    }
+
+    function switchAdminTab(tab) {
+        ["admTabAct", "admTabWit", "admTabUsr", "admTabSet"].forEach(id => document.getElementById(id).classList.remove("active"));
+        ["adminActTab", "adminWitTab", "adminUsrTab", "adminSetTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+
+        if (tab === "act") {
+            document.getElementById("admTabAct").classList.add("active");
+            document.getElementById("adminActTab").classList.remove("hidden");
+        } else if (tab === "wit") {
+            document.getElementById("admTabWit").classList.add("active");
+            document.getElementById("adminWitTab").classList.remove("hidden");
+        } else if (tab === "usr") {
+            document.getElementById("admTabUsr").classList.add("active");
+            document.getElementById("adminUsrTab").classList.remove("hidden");
+        } else {
+            document.getElementById("admTabSet").classList.add("active");
+            document.getElementById("adminSetTab").classList.remove("hidden");
+        }
+        refreshAdminPanel();
+    }
+
+    function refreshAdminPanel() {
+        const users = getUsers();
+        const userList = Object.values(users);
+        const withdraws = getWithdraws();
+        const settings = getSettings();
+
+        const activeCount = userList.filter(u => u.activationStatus === "active").length;
+        const pendingActCount = userList.filter(u => u.activationStatus === "pending").length;
+        const pendingWitCount = withdraws.filter(w => w.status === "pending").length;
+
+        document.getElementById("adminTotalUsers").innerText = userList.length;
+        document.getElementById("adminActiveUsers").innerText = activeCount;
+        document.getElementById("adminPendingCount").innerText = pendingActCount + pendingWitCount;
+
+        const actContainer = document.getElementById("adminActList");
+        const pendingUsers = userList.filter(u => u.activationStatus === "pending");
+        if (pendingUsers.length === 0) {
+            actContainer.innerHTML = "<p style='font-size:13px; color:#94a3b8;'>কোনো পেন্ডিং অ্যাক্টিভেশন রিকোয়েস্ট নেই।</p>";
+        } else {
+            actContainer.innerHTML = pendingUsers.map(u => `
+                <div class="admin-list-item">
+                    <p><strong>ইউজার:</strong> ${u.phone}</p>
+                    <p><strong>মাধ্যম:</strong> ${u.paymentMethod || "-"} | <strong>TrxID:</strong> <span style="color:#38bdf8;">${u.trxId || "-"}</span></p>
+                    <div class="admin-actions">
+                        <button class="btn btn-success btn-sm" onclick="adminApproveActivation('${u.phone}')">✅ অ্যাপ্রুভ করুন</button>
+                        <button class="btn btn-danger btn-sm" onclick="adminRejectActivation('${u.phone}')">❌ বাতিল করুন</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        const witContainer = document.getElementById("adminWitList");
+        if (withdraws.length === 0) {
+            witContainer.innerHTML = "<p style='font-size:13px; color:#94a3b8;'>কোনো উইথড্র রিকোয়েস্ট নেই।</p>";
+        } else {
+            witContainer.innerHTML = withdraws.map(w => `
+                <div class="admin-list-item">
+                    <p><strong>ইউজার:</strong> ${w.phone} | <strong>তারিখ:</strong> ${w.date}</p>
+                    <p><strong>অ্যাকাউন্ট:</strong> ${w.account} | <strong>পরিমাণ:</strong> <span style="color:#fbbf24;">৳${w.amount}</span></p>
+                    <p><strong>স্ট্যাটাস:</strong> ${w.status === "pending" ? "⏳ পেন্ডিং" : (w.status === "approved" ? "✅ পেইড" : "❌ বাতিল")}</p>
+                    ${w.status === "pending" ? `
+                    <div class="admin-actions">
+                        <button class="btn btn-success btn-sm" onclick="adminApproveWithdraw(${w.id})">✅ পেমেন্ট সম্পন্ন</button>
+                        <button class="btn btn-danger btn-sm" onclick="adminRejectWithdraw(${w.id})">❌ বাতিল (ব্যালেন্স ফেরত)</button>
+                    </div>` : ""}
+                </div>
+            `).join("");
+        }
+
+        const usrContainer = document.getElementById("adminUserList");
+        if (userList.length === 0) {
+            usrContainer.innerHTML = "<p style='font-size:13px; color:#94a3b8;'>কোনো ইউজার পাওয়া যায়নি।</p>";
+        } else {
+            usrContainer.innerHTML = userList.map(u => `
+                <div class="admin-list-item">
+                    <p><strong>নম্বর:</strong> ${u.phone} (পাস: ${u.password})</p>
+                    <p><strong>ব্যালেন্স:</strong> ৳${Number(u.balance || 0).toFixed(2)} | <strong>স্ট্যাটাস:</strong>
+                        <span style="color:${u.activationStatus === "active" ? "#4ade80" : "#f87171"};">
+                            ${u.activationStatus === "active" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}
+                        </span>
+                    </p>
+                    <div class="admin-actions">
+                        <button class="btn btn-primary btn-sm" onclick="adminEditBalance('${u.phone}')">💰 ব্যালেন্স এডিট</button>
+                        ${u.activationStatus === "active"
+                            ? `<button class="btn btn-warning btn-sm" onclick="adminToggleUserStatus('${u.phone}', 'inactive')">ডিঅ্যাক্টিভ করুন</button>`
+                            : `<button class="btn btn-success btn-sm" onclick="adminToggleUserStatus('${u.phone}', 'active')">অ্যাক্টিভ করুন</button>`
+                        }
+                        <button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u.phone}')">ডিলিট</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("setPayNum").value = settings.paymentNumber;
+        document.getElementById("setRegBonus").value = settings.registrationBonus;
+        document.getElementById("setActFee").value = settings.activationFee;
+        document.getElementById("setAdReward").value = settings.adReward;
+        document.getElementById("setRefBonus").value = settings.referralBonus;
+        document.getElementById("setAdminPass").value = settings.adminPass;
+    }
+
+    function adminApproveActivation(phone) {
+        const users = getUsers();
+        if (users[phone]) {
+            users[phone].activationStatus = "active";
+            saveUsers(users);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminRejectActivation(phone) {
+        const users = getUsers();
+        if (users[phone]) {
+            users[phone].activationStatus = "inactive";
+            users[phone].trxId = "";
+            saveUsers(users);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminApproveWithdraw(id) {
+        const withdraws = getWithdraws();
+        const item = withdraws.find(w => w.id === id);
+        if (item) {
+            item.status = "approved";
+            saveWithdraws(withdraws);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminRejectWithdraw(id) {
+        const withdraws = getWithdraws();
+        const item = withdraws.find(w => w.id === id);
+        if (item && item.status === "pending") {
+            item.status = "rejected";
+            const users = getUsers();
+            if (users[item.phone]) {
+                users[item.phone].balance = Number(users[item.phone].balance || 0) + Number(item.amount);
+                saveUsers(users);
+            }
+            saveWithdraws(withdraws);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminEditBalance(phone) {
+        const users = getUsers();
+        const currentBal = Number(users[phone].balance || 0);
+        const newBal = prompt(phone + " এর নতুন ব্যালেন্স লিখুন (বর্তমান: ৳" + currentBal + "):", currentBal);
+        if (newBal !== null && !isNaN(parseFloat(newBal))) {
+            users[phone].balance = parseFloat(newBal);
+            saveUsers(users);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminToggleUserStatus(phone, status) {
+        const users = getUsers();
+        if (users[phone]) {
+            users[phone].activationStatus = status;
+            saveUsers(users);
+            refreshAdminPanel();
+        }
+    }
+
+    function adminDeleteUser(phone) {
+        if (confirm("আপনি কি নিশ্চিতভাবে " + phone + " অ্যাকাউন্টটি ডিলিট করতে চান?")) {
+            const users = getUsers();
+            delete users[phone];
+            saveUsers(users);
+            refreshAdminPanel();
+        }
+    }
+
+    function saveSystemSettings() {
+        const settings = getSettings();
+        settings.paymentNumber = document.getElementById("setPayNum").value.trim() || "01811228318";
+        settings.registrationBonus = Number(document.getElementById("setRegBonus").value) || 500;
+        settings.activationFee = Number(document.getElementById("setActFee").value) || 525;
+        settings.adReward = Number(document.getElementById("setAdReward").value) || 25;
+        settings.referralBonus = Number(document.getElementById("setRefBonus").value) || 25;
+        settings.adminPass = document.getElementById("setAdminPass").value.trim() || "admin123";
+
+        saveSettings(settings);
+        const msg = document.getElementById("settingsMsg");
+        msg.classList.remove("hidden");
+        setTimeout(() => msg.classList.add("hidden"), 2500);
+    }
+</script>
+
+</body>
+  </html>
+          
