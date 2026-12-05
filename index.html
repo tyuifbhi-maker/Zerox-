@@ -1,3 +1,4 @@
+আপনার কোডের switchTab ফাংশনে কোনো ভুল থাকলে তা ঠিক করতে কোডটি আরেকবার মিলিয়ে দেখতে পারেন। আপনার চাহিদা অনুযায়ী, সাধারণ ইউজারদের ড্যাশবোর্ডে অ্যাডমিন প্যানেল না রেখে, রেজিস্ট্রেশনে সরাসরি ৫০০ টাকা বোনাস এবং সেই ব্যানারটি শুধু একবার দেখানোর ব্যবস্থা করে সম্পূর্ণ আপডেট করা কোডটি নিচে দেওয়া হলো। এটি পুরোপুরি কপি করে আপনার ফাইলে পেস্ট করে নিতে পারেন।
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -118,7 +119,7 @@
         <div id="authMsg" class="msg hidden"></div>
     </div>
 
-    <!-- USER DASHBOARD SECTION (Strictly User Only) -->
+    <!-- USER DASHBOARD SECTION -->
     <div id="dashboardSection" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
         <div class="top-user-bar">
             <div>নম্বর: <strong id="currentUserPhone"></strong></div>
@@ -143,7 +144,7 @@
         <!-- Daily Ads -->
         <div class="card">
             <h3>দৈনিক অ্যাড দেখুন</h3>
-            <p style="font-size: 13px; color: #94a3b8;">১০টি অ্যাড দেখা যাবে (প্রতিটি ৩০ সেকেন্ড, ৳<span id="adRewardDisplay">25</span>)। অ্যাক্টিভেশন ছাড়াই চলবে।</p>
+            <p style="font-size: 13px; color: #94a3b8;">১০টি অ্যাড দেখা যাবে (প্রতিটি ৩০ সেকেন্ড, ৳<span id="adRewardDisplay">25</span>)। অ্যাক্টিভেশন ছাড়াই চলবে。</p>
             <button id="startAdBtn" class="btn btn-primary" onclick="startAd()">অ্যাড দেখুন (৩০ সেকেন্ড)</button>
             <div id="adViewer" class="ad-box hidden">
                 <div style="font-size: 14px; font-weight: 700; color: #38bdf8;">বিজ্ঞাপন চলছে...</div>
@@ -166,7 +167,7 @@
         <!-- Withdraw -->
         <div class="card">
             <h3>টাকা উত্তোলন (Withdraw)</h3>
-            <p style="font-size: 13px; color: #94a3b8;">অ্যাডমিন কর্তৃক আইডি অ্যাক্টিভ না থাকলে টাকা তোলা যাবে না।</p>
+            <p style="font-size: 13px; color: #94a3b8;">অ্যাডমিন কর্তৃক আইডি অ্যাক্টিভ না থাকলে টাকা তোলা যাবে না。</p>
             <div class="input-group" style="margin-top: 10px;">
                 <label>পেমেন্ট মাধ্যম ও নম্বর</label>
                 <input type="text" id="withdrawAccount" placeholder="যেমন: bKash - 017XXXXXXXX">
@@ -184,7 +185,7 @@
         <div id="activationCard" class="card">
             <h3>আইডি অ্যাক্টিভ করুন (৳ <span id="actFeeDisplay">525</span>)</h3>
             <div id="actFormArea">
-                <p style="font-size: 13px; color: #94a3b8;">নিচের নম্বরে টাকা সেন্ড মানি করে ট্রানজেকশন আইডি দিন। অ্যাডমিন যাচাই করে আইডি অ্যাক্টিভ করবেন।</p>
+                <p style="font-size: 13px; color: #94a3b8;">নিচের নম্বরে টাকা সেন্ড মানি করে ট্রানজেকশন আইডি দিন। অ্যাডমিন যাচাই করে আইডি অ্যাক্টিভ করবেন。</p>
                 <div class="payment-box">
                     <div style="font-size: 12px; color: #cbd5e1;">বিকাশ / নগদ পেমেন্ট নম্বর</div>
                     <div class="pay-num" id="paymentNumberDisplay">01811228318</div>
@@ -208,7 +209,7 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL SECTION (Strictly Admin Only) -->
+    <!-- ADMIN PANEL SECTION -->
     <div id="adminSection" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
         <div class="top-user-bar">
             <div><strong style="color: #c084fc;">🛡️ অ্যাডমিন কন্ট্রোল প্যানেল</strong></div>
@@ -311,8 +312,14 @@
 
     function switchTab(tab) {
         document.getElementById("authMsg").classList.add("hidden");
-        ["tabRegister", "tabLogin", "tabAdmin"].forEach(id => document.getElementById(id).classList.remove("active"));
-        ["registerForm", "loginForm", "adminLoginForm"].forEach(id => document.getElementById(id).classList.add("hidden"));
+        ["tabRegister", "tabLogin", "tabAdmin"].forEach(id => {
+            const btn = document.getElementById(id);
+            if(btn) btn.classList.remove("active");
+        });
+        ["registerForm", "loginForm", "adminLoginForm"].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.add("hidden");
+        });
 
         if (tab === "register") {
             document.getElementById("tabRegister").classList.add("active");
@@ -320,7 +327,7 @@
         } else if (tab === "login") {
             document.getElementById("tabLogin").classList.add("active");
             document.getElementById("loginForm").classList.remove("hidden");
-        } else {
+        } else if (tab === "admin") {
             document.getElementById("tabAdmin").classList.add("active");
             document.getElementById("adminLoginForm").classList.remove("hidden");
         }
@@ -333,7 +340,6 @@
         el.classList.remove("hidden");
     }
 
-    // Registration gives 500 BDT immediately & flags banner to show once
     function registerUser() {
         const phone = document.getElementById("regPhone").value.trim();
         const pass = document.getElementById("regPass").value;
@@ -352,15 +358,5 @@
             password: pass,
             balance: Number(settings.registrationBonus),
             regBonusBannerShown: false,
-            activationStatus: "inactive",
-            paymentMethod: "",
-            trxId: "",
-            adsWatchedToday: 0,
-            lastAdDate: new Date().toISOString().slice(0, 10)
-        };
-        saveUsers(users);
-
-        document.getElementById("regPhone").value = "";
-        document.getElementById("regPass").value = "";
-        document.getElementById("regRepa
+      
                                 
